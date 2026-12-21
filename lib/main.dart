@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/app_store.dart';
 import 'l10n/l10n.dart';
+import 'services/ad_service.dart';
 import 'services/purchase_service.dart';
 import 'state/fastly_controller.dart';
 import 'theme/app_theme.dart';
@@ -18,9 +19,14 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final store = AppStore(prefs);
   final purchases = PurchaseService();
-  final controller = FastlyController(store: store, purchases: purchases);
+  final ads = AdService(store: store);
+  final controller = FastlyController(store: store, purchases: purchases, ads: ads);
   purchases.onPro = (_) => controller.unlockPro();
   await purchases.start();
+  await ads.initialize();
+  if (!controller.isPro) {
+    await ads.preloadInterstitial(isPro: false);
+  }
   runApp(FastlyApp(controller: controller));
 }
 

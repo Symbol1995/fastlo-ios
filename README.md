@@ -1,6 +1,6 @@
 # Fastly: Weight Loss & Fasting
 
-iPhone-only Flutter app for intermittent fasting, hydration, and a local weight coach. All fasting logs, plans, weight entries, and preferences stay on device. Fastly Pro is an auto-renewable StoreKit subscription.
+iPhone-only Flutter app for intermittent fasting, hydration, and a local weight coach. All fasting logs, plans, weight entries, and preferences stay on device. Fastly Pro is an auto-renewable StoreKit subscription. Free users see non-personalized AdMob banner and interstitial ads; Fastly Pro is ad-free.
 
 - **Home screen name:** Fastly
 - **Bundle ID:** `app.fastlo.fasting`
@@ -22,6 +22,10 @@ Regenerate App Store icons from `tool/icon_fastly_emerald.jpg`:
 ```bash
 python3 tool/make_icon.py
 ```
+
+## Ads
+
+Checked-in defaults use Google's official iOS test App ID and ad units so debug and unsigned CI builds work without production IDs. Signed App Store builds inject `ADMOB_IOS_APP_ID`, `ADMOB_BANNER_UNIT_ID`, and `ADMOB_INTERSTITIAL_UNIT_ID`. Ad requests use `nonPersonalizedAds: true`. The privacy manifest keeps `NSPrivacyTracking = false` and omits `NSPrivacyTrackingDomains`.
 
 ## Subscriptions
 

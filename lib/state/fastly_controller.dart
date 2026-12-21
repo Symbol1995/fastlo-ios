@@ -4,17 +4,21 @@ import '../config/app_config.dart';
 import '../data/app_store.dart';
 import '../logic/fasting_math.dart';
 import '../models/models.dart';
+import '../services/ad_service.dart';
 import '../services/purchase_service.dart';
 
 class FastlyController extends ChangeNotifier {
   FastlyController({
     required this.store,
     required this.purchases,
+    AdService? ads,
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  })  : ads = ads ?? AdService(store: store, clock: clock),
+        _clock = clock ?? DateTime.now;
 
   final AppStore store;
   final PurchaseService purchases;
+  final AdService ads;
   final DateTime Function() _clock;
 
   DateTime get now => _clock();
@@ -177,6 +181,7 @@ class FastlyController extends ChangeNotifier {
 
   Future<void> unlockPro() async {
     await store.setPro(true);
+    await ads.hideForPro();
     notifyListeners();
   }
 

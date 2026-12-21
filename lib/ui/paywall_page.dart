@@ -54,6 +54,21 @@ class _PaywallPageState extends State<PaywallPage> {
               const SizedBox(height: 16),
               if (c.isPro)
                 SoftCard(child: Text(l10n.t('alreadyPro'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+              SoftCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _benefit(l10n.t('proBenefitPlans')),
+                    const SizedBox(height: 10),
+                    _benefit(l10n.t('proBenefitStages')),
+                    const SizedBox(height: 10),
+                    _benefit(l10n.t('proBenefitHistory')),
+                    const SizedBox(height: 10),
+                    _benefit(l10n.t('adFreeBenefit')),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
               _planCard(
                 id: AppConfig.yearlyProductId,
                 title: l10n.t('yearly'),
@@ -115,6 +130,17 @@ class _PaywallPageState extends State<PaywallPage> {
           ),
         );
       },
+    );
+  }
+
+  Widget _benefit(String label) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.check_circle, color: AppColors.emerald, size: 20),
+        const SizedBox(width: 10),
+        Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, height: 1.3))),
+      ],
     );
   }
 

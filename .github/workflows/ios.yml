@@ -42,9 +42,7 @@ jobs:
         run: python3 tool/check_privacy.py ios/Runner/PrivacyInfo.xcprivacy
 
       - name: Check App Store icons are RGB without alpha
-        run: |
-          python3 -m pip install --quiet pillow
-          python3 tool/check_icons.py
+        run: python3 tool/check_icons.py
 
       - name: Unsigned release check
         run: flutter build ios --release --no-codesign

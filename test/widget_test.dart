@@ -1,6 +1,7 @@
 import 'package:fasting/data/app_store.dart';
 import 'package:fasting/main.dart';
 import 'package:fasting/models/models.dart';
+import 'package:fasting/services/ad_service.dart';
 import 'package:fasting/services/purchase_service.dart';
 import 'package:fasting/state/fastly_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,10 +41,13 @@ void main() {
     expect(find.text('Skip'), findsOneWidget);
     expect(find.text('Fastly Pro'), findsNothing);
 
+    expect(find.byKey(AdService.bannerSlotKey), findsNothing);
+
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
     expect(find.text('Start Fast'), findsOneWidget);
     expect(controller.onboarded, isTrue);
+    expect(find.byKey(AdService.bannerSlotKey), findsOneWidget);
   });
 
   testWidgets('timer starts and ends a fast, then saves history', (tester) async {
@@ -81,8 +85,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Fastly Pro'), findsWidgets);
-    expect(find.text('Restore Purchases'), findsOneWidget);
+    expect(find.text('100% Ad-Free Experience'), findsOneWidget);
     expect(find.text('7-Day Free Trial'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Restore Purchases'), 200);
+    expect(find.text('Restore Purchases'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Privacy Policy'), 200);
     expect(find.text('Privacy Policy'), findsOneWidget);
     expect(find.text('Terms of Use (EULA)'), findsOneWidget);
@@ -99,6 +105,30 @@ void main() {
     expect(find.text('المؤقت'), findsWidgets);
     final direction = tester.widget<Directionality>(find.byType(Directionality).first);
     expect(direction.textDirection, TextDirection.rtl);
+  });
+
+  testWidgets('banner slot hides immediately when Fastly Pro is unlocked', (tester) async {
+    await _phone(tester);
+    final controller = await _controller(onboarded: true);
+    await tester.pumpWidget(FastlyApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(AdService.bannerSlotKey), findsOneWidget);
+
+    await controller.unlockPro();
+    await tester.pumpAndSettle();
+    expect(controller.isPro, isTrue);
+    expect(find.byKey(AdService.bannerSlotKey), findsNothing);
+  });
+
+  testWidgets('Pro subscribers never see the banner slot', (tester) async {
+    await _phone(tester);
+    final controller = await _controller(onboarded: true, pro: true);
+    await tester.pumpWidget(FastlyApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(controller.isPro, isTrue);
+    expect(find.byKey(AdService.bannerSlotKey), findsNothing);
   });
 
   test('controller gating refuses locked plans until Pro is unlocked', () async {

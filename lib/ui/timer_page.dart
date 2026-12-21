@@ -354,6 +354,7 @@ class _TimerPageState extends State<TimerPage> {
     Haptics.success();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.t('sessionSaved'))));
+    await c.ads.maybeShowInterstitialAfterFast(isPro: c.isPro, onboarded: c.onboarded);
   }
 
   Future<void> _editStart(DateTime start) async {

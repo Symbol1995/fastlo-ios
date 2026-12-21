@@ -26,6 +26,8 @@ class AppStore {
   static const _kHeight = 'heightCm';
   static const _kPro = 'proUnlocked';
   static const _kRecommended = 'recommendedPlanId';
+  static const _kAdsHasLaunched = 'adsHasLaunched';
+  static const _kLastInterstitialMs = 'lastInterstitialMs';
 
   bool get onboarded => _prefs.getBool(_kOnboarded) ?? false;
   String get localeCode => _prefs.getString(_kLocale) ?? 'en';
@@ -34,6 +36,12 @@ class AppStore {
   String get planId => _prefs.getString(_kPlanId) ?? AppConfig.defaultPlanId;
   double get preferredStartHour => _prefs.getDouble(_kPreferredStart) ?? 20;
   bool get proUnlocked => _prefs.getBool(_kPro) ?? false;
+  bool get adsHasLaunched => _prefs.getBool(_kAdsHasLaunched) ?? false;
+  DateTime? get lastInterstitialAt {
+    final ms = _prefs.getInt(_kLastInterstitialMs);
+    if (ms == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(ms);
+  }
   double? get goalKg => _prefs.getDouble(_kGoalKg);
   double? get heightCm => _prefs.getDouble(_kHeight);
   String? get recommendedPlanId => _prefs.getString(_kRecommended);
@@ -77,6 +85,9 @@ class AppStore {
   Future<void> setPlanId(String id) => _prefs.setString(_kPlanId, id);
   Future<void> setPreferredStartHour(double hour) => _prefs.setDouble(_kPreferredStart, hour);
   Future<void> setPro(bool value) => _prefs.setBool(_kPro, value);
+  Future<void> setAdsHasLaunched(bool value) => _prefs.setBool(_kAdsHasLaunched, value);
+  Future<void> setLastInterstitialAt(DateTime at) =>
+      _prefs.setInt(_kLastInterstitialMs, at.millisecondsSinceEpoch);
   Future<void> setGoalKg(double? kg) => kg == null ? _prefs.remove(_kGoalKg) : _prefs.setDouble(_kGoalKg, kg);
   Future<void> setHeightCm(double? cm) => cm == null ? _prefs.remove(_kHeight) : _prefs.setDouble(_kHeight, cm);
   Future<void> setRecommended(String id) => _prefs.setString(_kRecommended, id);

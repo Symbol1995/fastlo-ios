@@ -13,6 +13,7 @@ void main() {
       'restore',
       'privacy',
       'eula',
+      'adFreeBenefit',
       'plan_lean168',
       'stage_ketosis',
       'disclaimerBody',
@@ -31,6 +32,9 @@ void main() {
     expect(ar.t('timer'), 'المؤقت');
     expect(ar.t('fastlyPro'), 'فاستلي برو');
     expect(ar.languageCode, 'ar');
+    expect(L10n(const Locale('en')).t('adFreeBenefit'), '100% Ad-Free Experience');
+    expect(L10n(const Locale('de')).t('adFreeBenefit'), '100 % werbefreies Erlebnis');
+    expect(ar.t('adFreeBenefit'), 'تجربة خالية من الإعلانات بنسبة 100٪');
   });
 
   test('interpolation fills placeholders', () {

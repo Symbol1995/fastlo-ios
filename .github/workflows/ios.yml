@@ -74,9 +74,12 @@ jobs:
           S6: ${{ secrets.ASC_KEY_ID }}
           S7: ${{ secrets.ASC_ISSUER_ID }}
           S8: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
+          S9: ${{ secrets.ADMOB_IOS_APP_ID }}
+          S10: ${{ secrets.ADMOB_BANNER_UNIT_ID }}
+          S11: ${{ secrets.ADMOB_INTERSTITIAL_UNIT_ID }}
         run: |
           missing=0
-          for v in S1 S2 S3 S4 S5; do
+          for v in S1 S2 S3 S4 S5 S9 S10 S11; do
             if [ -z "${!v}" ]; then echo "::error::A required signing secret ($v) is not set"; missing=1; fi
           done
           if [ "${{ inputs.upload_to_testflight }}" = "true" ]; then
@@ -150,13 +153,25 @@ jobs:
           perl -0pi -e 's/(PRODUCT_BUNDLE_IDENTIFIER = '"$BID_RE"';)/$1\n\t\t\t\tCODE_SIGN_STYLE = Manual;\n\t\t\t\tDEVELOPMENT_TEAM = '"$TEAM_ID"';\n\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";\n\t\t\t\t"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "Fastlo App Store";/g' "$P"
           grep -c "PROVISIONING_PROFILE_SPECIFIER" "$P"
 
+      - name: Inject production AdMob IDs
+        env:
+          ADMOB_IOS_APP_ID: ${{ secrets.ADMOB_IOS_APP_ID }}
+        run: |
+          set -euo pipefail
+          /usr/libexec/PlistBuddy -c "Set :GADApplicationIdentifier $ADMOB_IOS_APP_ID" ios/Runner/Info.plist
+
       - name: Build signed IPA
+        env:
+          ADMOB_BANNER_UNIT_ID: ${{ secrets.ADMOB_BANNER_UNIT_ID }}
+          ADMOB_INTERSTITIAL_UNIT_ID: ${{ secrets.ADMOB_INTERSTITIAL_UNIT_ID }}
         run: |
           set -euo pipefail
           flutter pub get
           flutter build ipa --release \
             --build-number=${{ github.run_number }} \
-            --export-options-plist=$RUNNER_TEMP/ExportOptions.plist
+            --export-options-plist=$RUNNER_TEMP/ExportOptions.plist \
+            --dart-define=ADMOB_BANNER_UNIT_ID="$ADMOB_BANNER_UNIT_ID" \
+            --dart-define=ADMOB_INTERSTITIAL_UNIT_ID="$ADMOB_INTERSTITIAL_UNIT_ID"
           ls -la build/ios/ipa
 
       - uses: actions/upload-artifact@v4
